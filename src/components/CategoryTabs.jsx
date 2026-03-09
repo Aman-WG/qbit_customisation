@@ -18,11 +18,12 @@ export function CategoryTabs({ activeCategory, onCategoryChange, selections }) {
           ? selections.fullCostume !== null 
           : selections[category.id] !== null;
         const isLimited = category.id === 'limited';
+        const isAura = category.id === 'aura';
         
         return (
           <button
             key={category.id}
-            className={`category-tab ${isActive ? 'active' : ''} ${hasSelection ? 'has-selection' : ''} ${isLimited ? 'limited-tab' : ''}`}
+            className={`category-tab ${isActive ? 'active' : ''} ${hasSelection ? 'has-selection' : ''} ${isLimited ? 'limited-tab' : ''} ${isAura ? 'aura-tab' : ''}`}
             onClick={() => handleTabClick(category.id)}
             title={category.name}
           >

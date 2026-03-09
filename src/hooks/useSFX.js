@@ -11,6 +11,7 @@ const TAB_FREQUENCIES = {
   'bottomwear':  493.88, // B4
   'shoes':       349.23, // F4
   'backpack':    392.00, // G4
+  'aura':        1046.50, // C6 — ethereal high note
 };
 
 export function useSFX() {
@@ -73,7 +74,7 @@ export function useSFX() {
   // Main entry point — routes to the right sound
   const playTabSound = useCallback((categoryId) => {
     try {
-      if (categoryId === 'limited') {
+      if (categoryId === 'limited' || categoryId === 'aura') {
         playSparkle();
       } else {
         playTabClick(categoryId);

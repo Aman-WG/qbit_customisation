@@ -11,6 +11,7 @@ export const CATEGORIES = [
   { id: 'bottomwear', name: 'Bottomwear', iconFile: '/tab-icons/bottomwear.svg' },
   { id: 'shoes', name: 'Shoes', iconFile: '/tab-icons/shoes.svg' },
   { id: 'backpack', name: 'Backpack', iconFile: '/tab-icons/backpack.svg' },
+  { id: 'aura', name: 'Aura', iconFile: '/tab-icons/aura.svg' },
 ];
 
 // Limited Edition Collections
@@ -328,6 +329,15 @@ export const ASSETS = {
   
   // Limited edition is handled via LIMITED_COLLECTIONS
   limited: [],
+
+  aura: [
+    { id: 'aura-fire',     name: 'Fire',     price: 500, isAura: true, gradient: 'linear-gradient(135deg, #ff4500, #ff8c00, #ffd700)', emoji: '🔥' },
+    { id: 'aura-electric', name: 'Electric', price: 500, isAura: true, gradient: 'linear-gradient(135deg, #00d4ff, #7b2ff7, #00d4ff)', emoji: '⚡' },
+    { id: 'aura-sakura',   name: 'Sakura',   price: 500, isAura: true, gradient: 'linear-gradient(135deg, #ffb7c5, #ff69b4, #fff0f5)', emoji: '🌸' },
+    { id: 'aura-storm',    name: 'Storm',    price: 500, isAura: true, gradient: 'linear-gradient(135deg, #1a1a2e, #4a00e0, #8e2de2)', emoji: '🌩️' },
+    { id: 'aura-aqua',     name: 'Aqua',     price: 500, isAura: true, gradient: 'linear-gradient(135deg, #00c9ff, #92fe9d, #00c9ff)', emoji: '💧' },
+    { id: 'aura-custom',   name: 'Make Your Own', price: 2000, isAura: true, isCustomAura: true, gradient: 'conic-gradient(from 0deg, #ff4500, #ffd700, #00d4ff, #7b2ff7, #ff69b4, #ff4500)', emoji: '✨' },
+  ],
 };
 
 // Qbit Base SVG paths in correct render order (matches original SVG layer order)

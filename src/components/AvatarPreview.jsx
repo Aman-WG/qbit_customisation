@@ -3,6 +3,8 @@ import html2canvas from 'html2canvas';
 import { LAYER_ORDER } from '../data/assets';
 import { QbitBaseSVG } from './QbitBaseSVG';
 import { ExpressionSVG } from './ExpressionSVG';
+import { AuraCanvas } from './AuraCanvas';
+import { AuraPreviewWidget } from './AuraPreviewWidget';
 
 // Map expression ids to ExpressionSVG expression keys
 const EXPRESSION_ID_MAP = {
@@ -12,9 +14,11 @@ const EXPRESSION_ID_MAP = {
   'happy': 'happyhead',
 };
 
-export function AvatarPreview({ selections, onRandomize, skinTone, expression, activeCategory }) {
-  const avatarRef = useRef(null);
+export function AvatarPreview({ selections, onRandomize, skinTone, expression, activeCategory, avatarCanvasRef, auraParams }) {
+  const internalRef = useRef(null);
+  const avatarRef = avatarCanvasRef || internalRef;
   const hasFullCostume = selections.fullCostume !== null;
+  const selectedAura = selections.aura;
   const expressionKey = EXPRESSION_ID_MAP[expression] || 'basic';
 
   // Zoom into head area when headgear or hair category is active
@@ -48,6 +52,23 @@ export function AvatarPreview({ selections, onRandomize, skinTone, expression, a
     <div className={`avatar-preview-container ${isHeadZoom ? 'headgear-zoom' : ''}`}>
       <div className="avatar-wrapper">
         <div className="avatar-frame">
+          {selectedAura && auraParams && (
+            <AuraPreviewWidget
+              key={selectedAura.id}
+              auraParams={auraParams}
+              width={320}
+              height={420}
+              frontOpacity={0.12}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+            >
+              <span />
+            </AuraPreviewWidget>
+          )}
+          {selectedAura && !auraParams && (
+            <div className="avatar-aura-wrap" key={selectedAura.id}>
+              <AuraCanvas aura={selectedAura} />
+            </div>
+          )}
           <div className="avatar-zoom-wrapper" style={zoomStyle}>
           <div className="avatar-canvas" ref={avatarRef}>
           {/* If a full costume is selected, render only the costume with skin tone base */}

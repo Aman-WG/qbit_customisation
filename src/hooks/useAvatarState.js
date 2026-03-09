@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { CATEGORIES, HAIR_COLORS, SKIN_TONES, EXPRESSIONS, getHairAssets } from '../data/assets';
+import { buildCustomAuraItem } from '../data/auraVisuals';
 
 // Initialize empty selections for all categories
 const getInitialSelections = () => {
@@ -18,36 +19,34 @@ export function useAvatarState() {
   const [hairColor, setHairColor] = useState('black'); // Default hair color
   const [skinTone, setSkinTone] = useState('default'); // Default skin tone
   const [expression, setExpression] = useState('basic'); // Default expression
-  const [purchasedItems, setPurchasedItems] = useState(new Set()); // Track purchased item IDs
+  const [coinBalance, setCoinBalance] = useState(5000);
+  const [purchasedItems, setPurchasedItems] = useState(new Set());
+  const [customAuras, setCustomAuras] = useState([]);
+  const [auraParams, setAuraParams] = useState(null);
 
   // Select an item in a category (or deselect if same item clicked)
   const selectItem = useCallback((categoryId, item) => {
     setSelections(prev => {
       // Handle full costume selection (limited edition)
       if (item.isFullCostume) {
-        // If clicking the same costume, deselect it
         if (prev.fullCostume?.id === item.id) {
-          return {
-            ...prev,
-            fullCostume: null,
-          };
+          return { ...prev, fullCostume: null };
         }
-        // Clear all other selections but keep skin category (only affects tone selector)
         const clearedSelections = {};
-        CATEGORIES.forEach(cat => {
-          clearedSelections[cat.id] = null;
-        });
-        return {
-          ...clearedSelections,
-          fullCostume: item,
-        };
+        CATEGORIES.forEach(cat => { clearedSelections[cat.id] = null; });
+        return { ...clearedSelections, fullCostume: item };
       }
-      
-      // If selecting a regular item, clear the full costume
+
+      const isDeselect = prev[categoryId]?.id === item.id;
+
+      if (categoryId === 'aura') {
+        setAuraParams(isDeselect ? null : (item.auraParams || null));
+      }
+
       return {
         ...prev,
         fullCostume: null,
-        [categoryId]: prev[categoryId]?.id === item.id ? null : item,
+        [categoryId]: isDeselect ? null : item,
       };
     });
   }, []);
@@ -97,6 +96,32 @@ export function useAvatarState() {
     });
   }, []);
 
+  const spendCoins = useCallback((amount) => {
+    let nextBalance = null;
+    let ok = false;
+
+    setCoinBalance(prev => {
+      if (prev < amount) {
+        nextBalance = prev;
+        return prev;
+      }
+      ok = true;
+      nextBalance = prev - amount;
+      return nextBalance;
+    });
+
+    return { ok, balance: nextBalance };
+  }, []);
+
+  // Receive a custom aura from the Aura Lab, create a tile, and equip it
+  const equipCustomAura = useCallback((auraConfig, params = null) => {
+    const item = buildCustomAuraItem(auraConfig, customAuras.length);
+    item.auraParams = params;
+    setCustomAuras(prev => [...prev, item]);
+    setSelections(prev => ({ ...prev, aura: item }));
+    setAuraParams(params);
+  }, [customAuras.length]);
+
   // Clear selection for a specific category
   const clearCategory = useCallback((categoryId) => {
     setSelections(prev => ({
@@ -135,8 +160,7 @@ export function useAvatarState() {
     setExpression(randomExpression);
     
     CATEGORIES.forEach(cat => {
-      // Skip limited edition category for randomization
-      if (cat.id === 'limited') {
+      if (cat.id === 'limited' || cat.id === 'aura') {
         newSelections[cat.id] = null;
         return;
       }
@@ -179,7 +203,12 @@ export function useAvatarState() {
     changeSkinTone,
     expression,
     changeExpression,
+    coinBalance,
+    spendCoins,
     purchasedItems,
     purchaseItem,
+    customAuras,
+    equipCustomAura,
+    auraParams,
   };
 }

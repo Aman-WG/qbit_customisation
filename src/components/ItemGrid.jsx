@@ -15,7 +15,9 @@ export function ItemGrid({
   skinTone,
   onSkinToneChange,
   expression,
-  onExpressionChange
+  onExpressionChange,
+  onOpenAuraLab,
+  customAuras,
 }) {
   // Get items - use dynamic hair assets if hair category is active
   const items = activeCategory === 'hair' 
@@ -28,6 +30,106 @@ export function ItemGrid({
   const isHairCategory = activeCategory === 'hair';
   const isSkinCategory = activeCategory === 'skin';
   const isLimitedCategory = activeCategory === 'limited';
+  const isAuraCategory = activeCategory === 'aura';
+
+  // Aura category view
+  if (isAuraCategory) {
+    const presetItems = ASSETS.aura || [];
+    const userCreated = customAuras || [];
+    const selectedAura = selections.aura;
+
+    return (
+      <div className="item-grid-container aura-container">
+        <div className="grid-header">
+          <h2 className="grid-title">
+            <span className="title-icon">✦</span>
+            Aura
+          </h2>
+          {selectedAura && (
+            <button className="clear-btn" onClick={() => onClearCategory('aura')}>
+              Remove Aura
+            </button>
+          )}
+        </div>
+        <p className="aura-subtitle">Give your Q-bit a unique energy aura</p>
+
+        {/* User-created auras from the Aura Lab */}
+        {userCreated.length > 0 && (
+          <>
+            <h3 className="aura-section-title">Your Creations</h3>
+            <div className="aura-grid">
+              {userCreated.map(item => {
+                const isSelected = selectedAura?.id === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    className={`aura-card aura-card--created ${isSelected ? 'selected' : ''}`}
+                    onClick={() => onSelectItem('aura', item)}
+                  >
+                    <div
+                      className="aura-card__glow"
+                      style={{ background: item.gradient }}
+                    />
+                    <span className="aura-card__emoji">{item.emoji}</span>
+                    <span className="aura-card__name">{item.name}</span>
+                    <span className="aura-card__badge">Custom</span>
+                    {isSelected && (
+                      <div className="selected-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* Preset auras + Make your own CTA */}
+        <h3 className="aura-section-title">Preset Auras</h3>
+        <div className="aura-grid">
+          {presetItems.map(item => {
+            const isSelected = selectedAura?.id === item.id;
+            const isCustom = item.isCustomAura;
+
+            return (
+              <button
+                key={item.id}
+                className={`aura-card ${isSelected ? 'selected' : ''} ${isCustom ? 'aura-card--custom' : ''}`}
+                onClick={() => {
+                  if (isCustom) {
+                    onOpenAuraLab?.();
+                  } else {
+                    onSelectItem('aura', item);
+                  }
+                }}
+              >
+                <div
+                  className="aura-card__glow"
+                  style={{ background: item.gradient }}
+                />
+                <span className="aura-card__emoji">{item.emoji}</span>
+                <span className="aura-card__name">{item.name}</span>
+                <span className="aura-card__price">
+                  <img src="/assets/coin/image.png" alt="coin" className="price-icon-img" draggable={false} />
+                  {item.price.toLocaleString()}
+                </span>
+                {isSelected && (
+                  <div className="selected-check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   // Limited Edition view
   if (isLimitedCategory) {

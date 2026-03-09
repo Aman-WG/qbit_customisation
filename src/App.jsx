@@ -1,7 +1,9 @@
+import { useRef, useState, useCallback } from 'react';
 import { AvatarPreview } from './components/AvatarPreview';
 import { CategoryTabs } from './components/CategoryTabs';
 import { ItemGrid } from './components/ItemGrid';
 import { AdCarousel } from './components/AdCarousel';
+import { AuraLabModal } from './components/AuraLabModal';
 import { useAvatarState } from './hooks/useAvatarState';
 import { ASSETS } from './data/assets';
 
@@ -20,11 +22,24 @@ function App() {
     changeSkinTone,
     expression,
     changeExpression,
+    coinBalance,
+    spendCoins,
     purchasedItems,
     purchaseItem,
+    customAuras,
+    equipCustomAura,
+    auraParams,
   } = useAvatarState();
 
+  const avatarCanvasRef = useRef(null);
+  const [showAuraLab, setShowAuraLab] = useState(false);
+
   const handleRandomize = () => randomize(ASSETS);
+  const handleCloseAuraLab = useCallback(() => setShowAuraLab(false), []);
+  const handleAuraEquipped = useCallback((auraConfig, params) => {
+    equipCustomAura(auraConfig, params);
+    setActiveCategory('aura');
+  }, [equipCustomAura, setActiveCategory]);
 
   return (
     <div className="app">
@@ -64,6 +79,8 @@ function App() {
               onSkinToneChange={changeSkinTone}
               expression={expression}
               onExpressionChange={changeExpression}
+              onOpenAuraLab={() => setShowAuraLab(true)}
+              customAuras={customAuras}
             />
           </section>
         </aside>
@@ -80,9 +97,21 @@ function App() {
             skinTone={skinTone}
             expression={expression}
             activeCategory={activeCategory}
+            avatarCanvasRef={avatarCanvasRef}
+            auraParams={auraParams}
           />
         </section>
       </main>
+
+      <AuraLabModal
+        open={showAuraLab}
+        onClose={handleCloseAuraLab}
+        onAuraEquipped={handleAuraEquipped}
+        avatarCanvasRef={avatarCanvasRef}
+        avatarConfig={selections}
+        coinBalance={coinBalance}
+        onSpendCoins={spendCoins}
+      />
     </div>
   );
 }
